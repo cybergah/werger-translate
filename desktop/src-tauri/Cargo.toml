@@ -5,7 +5,7 @@ description = "Wergêr — offline/online translation app by Cybergah Group"
 authors = ["Cybergah Group <cybergah.com>"]
 license = "MIT"
 edition = "2021"
-rust-version = "1.77"
+rust-version = "1.89"
 
 # The library name is used by the Tauri mobile bindings; harmless on desktop.
 [lib]
@@ -27,11 +27,11 @@ serde_json = "1"
 # reqwest with blocking + json + rustls (no native OpenSSL needed on Windows).
 reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
 # Document text extraction for the Document screen (.pdf). Pure Rust.
-pdf-extract = "0.10"
+pdf-extract = "0.12"
 # Ship synthesized/online audio to the webview as a base64 data URL.
 base64 = "0.22"
 # Format-preserving document translation (.docx is a zip of XML).
-zip = { version = "2", default-features = false, features = ["deflate"] }
+zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
 regex = "1"
 
 # ---- Offline ONNX engine (opt-in) ----

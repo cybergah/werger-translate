@@ -119,7 +119,10 @@ fn translate_docx(
 
     for i in 0..zip.len() {
         let mut entry = zip.by_index(i).map_err(|e| format!("Zip read: {e}"))?;
-        let name = entry.name().to_string();
+        let name = entry
+            .name()
+            .map_err(|e| format!("Zip entry name: {e}"))?
+            .to_string();
         // Translate the main document plus headers/footers (where body text lives).
         let is_text_part = name == "word/document.xml"
             || (name.starts_with("word/header") && name.ends_with(".xml"))
@@ -203,4 +206,74 @@ fn xml_encode(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn temp_path(name: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("werger-docs-test-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        dir.join(name)
+    }
+
+    #[test]
+    fn docx_text_is_translated_and_other_parts_are_kept() {
+        let input = temp_path("sample.docx");
+        {
+            let mut w = zip::ZipWriter::new(fs::File::create(&input).unwrap());
+            let opts: zip::write::FileOptions<()> = zip::write::FileOptions::default();
+            w.start_file("word/document.xml", opts).unwrap();
+            w.write_all(b"<w:document><w:p><w:r><w:t>hello &amp; bye</w:t></w:r></w:p></w:document>")
+                .unwrap();
+            w.start_file("word/media/image1.png", opts).unwrap();
+            w.write_all(&[0x89, b'P', b'N', b'G', 1, 2, 3]).unwrap();
+            w.finish().unwrap();
+        }
+
+        let out = translate_file(input.to_str().unwrap(), |s| Ok(s.to_uppercase())).unwrap();
+
+        let mut zip = zip::ZipArchive::new(fs::File::open(&out).unwrap()).unwrap();
+        let mut xml = String::new();
+        zip.by_name("word/document.xml").unwrap().read_to_string(&mut xml).unwrap();
+        assert!(xml.contains("<w:t>HELLO &amp; BYE</w:t>"), "{xml}");
+        let mut img = Vec::new();
+        zip.by_name("word/media/image1.png").unwrap().read_to_end(&mut img).unwrap();
+        assert_eq!(img, vec![0x89, b'P', b'N', b'G', 1, 2, 3]);
+    }
+
+    #[test]
+    fn pdf_text_is_extracted() {
+        let content = "BT /F1 24 Tf 72 720 Td (Werger test) Tj ET";
+        let objects = [
+            "<< /Type /Catalog /Pages 2 0 R >>".to_string(),
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>".to_string(),
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R \
+             /Resources << /Font << /F1 5 0 R >> >> >>"
+                .to_string(),
+            format!("<< /Length {} >>\nstream\n{content}\nendstream", content.len()),
+            "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>".to_string(),
+        ];
+        let mut pdf = String::from("%PDF-1.4\n");
+        let mut offsets = Vec::new();
+        for (i, obj) in objects.iter().enumerate() {
+            offsets.push(pdf.len());
+            pdf.push_str(&format!("{} 0 obj\n{obj}\nendobj\n", i + 1));
+        }
+        let xref = pdf.len();
+        pdf.push_str(&format!("xref\n0 {}\n0000000000 65535 f \n", objects.len() + 1));
+        for off in offsets {
+            pdf.push_str(&format!("{off:010} 00000 n \n"));
+        }
+        pdf.push_str(&format!(
+            "trailer\n<< /Size {} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n",
+            objects.len() + 1
+        ));
+        let path = temp_path("sample.pdf");
+        fs::write(&path, pdf).unwrap();
+
+        let text = extract(path.to_str().unwrap()).unwrap();
+        assert!(text.contains("Werger test"), "{text:?}");
+    }
 }

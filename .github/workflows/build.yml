@@ -68,3 +68,6 @@ jobs:
 
       - name: Cargo check (default features)
         run: cargo check --all-targets
+
+      - name: Unit tests
+        run: cargo test --lib
