@@ -1,6 +1,7 @@
-# Code scanning with CodeQL. Replaces GitHub's default setup, which tried to
-# compile the Android app with autobuild and failed now and then. Every language
-# is analysed from source (build-mode: none), so no build is needed here.
+# Code scanning with CodeQL. Replaces GitHub's default setup, whose autobuild
+# could not build the Android app and failed now and then. The Kotlin app is
+# built the same way as in build.yml (CodeQL cannot read Kotlin without a build);
+# the other languages are analysed from source.
 name: CodeQL
 
 on:
@@ -25,14 +26,36 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [actions, java-kotlin, javascript-typescript, python, rust]
+        include:
+          - language: actions
+            build-mode: none
+          - language: java-kotlin
+            build-mode: manual
+          - language: javascript-typescript
+            build-mode: none
+          - language: python
+            build-mode: none
+          - language: rust
+            build-mode: none
     steps:
       - uses: actions/checkout@v4
 
       - uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
-          build-mode: none
+          build-mode: ${{ matrix.build-mode }}
+
+      - if: matrix.build-mode == 'manual'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - if: matrix.build-mode == 'manual'
+        uses: gradle/actions/setup-gradle@v4
+
+      - if: matrix.build-mode == 'manual'
+        run: chmod +x ./gradlew && ./gradlew :app:assembleDebug --no-daemon --no-build-cache
 
       - uses: github/codeql-action/analyze@v3
         with:
