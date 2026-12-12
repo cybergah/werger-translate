@@ -175,6 +175,10 @@ Beşdariyên te bi xêr hatin! Ji kerema xwe pêşî [`CONTRIBUTING.md`](CONTRIB
 
 ---
 
+## 💬 Civak
+
+Ji bo pirs, raman û beşdariyê were **[Cybergah Lab](https://t.me/cybergahlab)** li Telegramê: civakeke li ser OSINT, ewlehiya sîber, nepenîtî û AI ya herêmî. Beşeke Kurdî jî heye.
+
 ## 📜 Lîsans
 
 Koda vê projeyê di bin [**GNU AGPL-3.0**](LICENSE) de ye.
