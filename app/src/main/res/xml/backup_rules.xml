@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: keep the online API key out of backups. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="werger_secret.xml" />
+</full-backup-content>
