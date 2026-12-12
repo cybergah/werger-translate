@@ -1,6 +1,6 @@
 [package]
 name = "werger"
-version = "1.0.0"
+version = "1.1.0"
 description = "Wergêr — offline/online translation app by Cybergah Group"
 authors = ["Cybergah Group <cybergah.com>"]
 license = "MIT"

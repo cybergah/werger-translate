@@ -61,8 +61,8 @@ npx tauri build
 
 This produces, under `src-tauri/target/release/bundle/`:
 
-- `msi/Wergêr_1.0.0_x64_en-US.msi`  (WiX MSI installer)
-- `nsis/Wergêr_1.0.0_x64-setup.exe` (NSIS setup)
+- `msi/Wergêr_1.1.0_x64_en-US.msi`  (WiX MSI installer)
+- `nsis/Wergêr_1.1.0_x64-setup.exe` (NSIS setup)
 
 The standalone executable is at `src-tauri/target/release/werger.exe`.
 
