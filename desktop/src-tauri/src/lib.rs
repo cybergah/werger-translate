@@ -9,6 +9,7 @@ mod models;
 mod ocr;
 mod online;
 mod quicksel;
+mod secret;
 
 #[cfg(feature = "offline")]
 mod offline;
@@ -494,6 +495,8 @@ pub fn run() {
             save_png,
             extract_document,
             translate_document,
+            secret::api_key_get,
+            secret::api_key_set,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Wergêr");

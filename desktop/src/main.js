@@ -9,7 +9,7 @@ const state = {
   ui: localStorage.getItem("ui_lang") || "kmr",
   mode: localStorage.getItem("mode") || "auto", // auto | online | offline
   endpoint: localStorage.getItem("endpoint") || "",
-  apiKey: localStorage.getItem("api_key") || "",
+  apiKey: "", // loaded from the OS credential store in loadApiKey()
   folder: localStorage.getItem("folder") || "",
   src: localStorage.getItem("src_lang") || "tur_Latn",
   tgt: localStorage.getItem("tgt_lang") || "kmr_Latn",
@@ -754,12 +754,37 @@ async function downloadModels() {
   }
 }
 
+// ---------------- API key (OS credential store) ----------------
+// Older versions kept the key in localStorage; move it over once, then drop it.
+async function loadApiKey() {
+  const legacy = localStorage.getItem("api_key");
+  try {
+    if (legacy) {
+      await invoke("api_key_set", { key: legacy });
+      localStorage.removeItem("api_key");
+    }
+    state.apiKey = await invoke("api_key_get");
+  } catch (e) {
+    console.warn("credential store unavailable:", e);
+    state.apiKey = legacy || "";
+  }
+  $("apikey-input").value = state.apiKey;
+}
+
+async function saveApiKey() {
+  try {
+    await invoke("api_key_set", { key: state.apiKey });
+  } catch (e) {
+    // Kept in memory for this session only; never written to localStorage.
+    console.warn("credential store unavailable:", e);
+  }
+}
+
 // ---------------- Wiring ----------------
 function persist() {
   localStorage.setItem("ui_lang", state.ui);
   localStorage.setItem("mode", state.mode);
   localStorage.setItem("endpoint", state.endpoint);
-  localStorage.setItem("api_key", state.apiKey);
   localStorage.setItem("folder", state.folder);
   localStorage.setItem("src_lang", state.src);
   localStorage.setItem("tgt_lang", state.tgt);
@@ -951,14 +976,13 @@ function init() {
 
   // Online settings
   $("endpoint-input").value = state.endpoint;
-  $("apikey-input").value = state.apiKey;
   $("endpoint-input").addEventListener("change", (e) => {
     state.endpoint = e.target.value.trim();
     persist();
   });
   $("apikey-input").addEventListener("change", (e) => {
     state.apiKey = e.target.value.trim();
-    persist();
+    saveApiKey();
   });
 
   // Models settings
@@ -1009,6 +1033,7 @@ function init() {
 
   // Async startup
   (async () => {
+    await loadApiKey();
     try {
       state.offlineSupported = await invoke("offline_supported");
     } catch {

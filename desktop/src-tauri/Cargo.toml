@@ -33,6 +33,8 @@ base64 = "0.22"
 # Format-preserving document translation (.docx is a zip of XML).
 zip = { version = "9.0.5", default-features = false, features = ["deflate"] }
 regex = "1"
+# The online API key is kept in the OS credential store, not in localStorage.
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service", "crypto-rust", "vendored"] }
 
 # ---- Offline ONNX engine (opt-in) ----
 # Everything in the `offline` feature is gated so the DEFAULT build compiles
