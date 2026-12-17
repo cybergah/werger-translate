@@ -13,6 +13,7 @@ _"Tu ziman ne li paş tê hiştin"_
 [![Made by Cybergah](https://img.shields.io/badge/Çêkir-Cybergah%20Group-7c3aed.svg)](https://cybergah.com)
 [![Belaş û Çavkaniya Vekirî](https://img.shields.io/badge/Belaş-Çavkaniya%20Vekirî-brightgreen.svg)](#-felsefeya-çavkaniya-vekirî)
 [![Build](https://github.com/cybergah/werger-translate/actions/workflows/build.yml/badge.svg)](https://github.com/cybergah/werger-translate/actions/workflows/build.yml)
+[![Telegram: Cybergah Lab](https://img.shields.io/badge/Telegram-Cybergah%20Lab-26A5E4?logo=telegram&logoColor=white)](https://t.me/cybergahlab)
 
 **Kurmancî** ·
 [English](README.en.md) ·
